@@ -67,6 +67,8 @@ The build script drives the official Decky Rollup configuration through its API 
 
 **[Download the latest plugin ZIP (v0.1.0-alpha.12)](https://github.com/Zach-Allen/decky-audiobookshelf/releases/download/v0.1.0-alpha.12/decky-audiobookshelf-0.1.0-alpha.12.zip)**
 
+On ARM64 handhelds running a Fedora-based image such as Armada OS, download `decky-audiobookshelf-<version>-arm64.zip` from the same release instead.
+
 In Decky, enable Developer Mode, choose **Install Plugin from ZIP**, and select the downloaded file. The release ZIP is the recommended Deck installation because it includes the SteamOS-compatible player binary. The official template requires the ZIP to contain the plugin directory with `dist/index.js`, metadata, backend, and license; `pnpm run package:plugin` creates exactly that layout.
 
 ### Clone directly on the Deck
@@ -99,7 +101,7 @@ The installer copies the plugin to `~/homebrew/plugins/decky-audiobookshelf` and
 
 5. Open **… → Decky → Audiobookshelf**, enter the server URL and credentials, and run the POC checklist.
 
-Tagged release ZIPs build and bundle an audio-only `mpv` from pinned upstream revisions inside Decky's SteamOS/Holo build environment. The build recipe and license/source references are recorded in `backend/src/build_mpv.sh` and `THIRD_PARTY_NOTICES.md`.
+Tagged release ZIPs build and bundle an audio-only `mpv` from pinned upstream revisions inside Decky's SteamOS/Holo build environment. The `-arm64` ZIP bundles the same pinned player built natively on Fedora 42 (`backend/Dockerfile.arm64`) and smoke-tested on a clean Fedora 44 runtime. The build recipe and license/source references are recorded in `backend/src/build_mpv.sh` and `THIRD_PARTY_NOTICES.md`.
 
 ## Security notes
 

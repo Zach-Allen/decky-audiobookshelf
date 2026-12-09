@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build a portable, audio-only mpv for SteamOS. FFmpeg, libass, and libplacebo
-# are linked statically by mpv-build; SteamOS audio/font libraries remain
-# dynamic so the process connects to its PipeWire-Pulse compatibility server.
+# Build a portable, audio-only mpv for SteamOS (x86_64) or Fedora-based ARM64
+# handhelds. FFmpeg, libass, and libplacebo are linked statically by mpv-build;
+# system audio/font libraries remain dynamic so the process connects to its
+# PipeWire-Pulse compatibility server.
 
-if [[ "$(uname -s)" != "Linux" || "$(uname -m)" != "x86_64" ]]; then
-  echo "This player build targets x86_64 Linux (Steam Deck)." >&2
+if [[ "$(uname -s)" != "Linux" || ! "$(uname -m)" =~ ^(x86_64|aarch64)$ ]]; then
+  echo "This player build targets x86_64 or aarch64 Linux." >&2
   exit 1
 fi
 

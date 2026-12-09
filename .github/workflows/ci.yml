@@ -53,3 +53,46 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" out/*.zip --generate-notes
+
+  build-arm64:
+    # Native ARM64 package for Fedora-based handheld images such as Armada OS.
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - name: Build bundled audio player
+        run: |
+          docker build --tag decky-audiobookshelf-player-arm64 --file ./backend/Dockerfile.arm64 ./backend
+          docker run --rm --user 0:0 \
+            --volume "$PWD/backend:/backend" \
+            decky-audiobookshelf-player-arm64
+          install -m 0755 ./backend/out/mpv ./bin/mpv
+      - name: Smoke test player on a clean Fedora 44 runtime
+        run: |
+          file ./bin/mpv
+          docker run --rm --platform linux/arm64 \
+            --volume "$PWD/bin:/output:ro" \
+            --volume "$PWD/backend/smoke_test_mpv.py:/smoke_test_mpv.py:ro" \
+            quay.io/fedora/fedora:44 \
+            bash -lc 'dnf install -y -q --setopt=install_weak_deps=False python3 alsa-lib pulseaudio-libs openssl-libs fontconfig freetype fribidi harfbuzz \
+              && ! ldd /output/mpv | grep "not found" && ldd /output/mpv && /output/mpv --version && python3 /smoke_test_mpv.py /output/mpv'
+      - run: pnpm run package:plugin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decky-audiobookshelf-arm64
+          path: out/*-arm64.zip
+      - name: Attach to tagged release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" out/*-arm64.zip

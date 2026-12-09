@@ -36,4 +36,4 @@ EOF
 
 mkdir -p "$(dirname "${output_path}")"
 install -m 0755 mpv/build/mpv "${output_path}"
-echo "Built ${output_path} against the SteamOS/Holo runtime"
+echo "Built ${output_path}"

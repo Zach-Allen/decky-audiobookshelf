@@ -1,0 +1,13 @@
+# ponytail: oldest supported Fedora keeps glibc symbols compatible with Armada's newer Fedora base.
+FROM quay.io/fedora/fedora:42
+
+COPY smoke_test_mpv.py /usr/local/bin/smoke_test_mpv.py
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+      autoconf automake diffutils file gcc gcc-c++ git libtool make meson \
+      ninja-build pkgconf-pkg-config python3 python3-jinja2 which \
+      alsa-lib-devel pulseaudio-libs-devel openssl-devel \
+      fontconfig-devel freetype-devel fribidi-devel harfbuzz-devel \
+    && dnf clean all
+
+ENTRYPOINT ["/backend/entrypoint.sh"]
